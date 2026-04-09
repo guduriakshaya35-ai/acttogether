@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ActTogether — Connecting NGOs & Volunteers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf0dc;
+      --surface: #0c4969;
+      --surface2: #faf0dc;
+      --border: #a67a5b;
+      --accent: #4ade80;
+      --accent2: #22d3ee;
+      --accent3: #f97316;
+      --text: #a67a5b;
+      --text-muted: #a67a5b;
+      --text-dim: #3d4454;
+      --danger: #f43f5e;
+      --warning: #fb923c;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 40px rgba(0,0,0,0.5);
+      --font-head: 'Times New Roman', serif;
+      --font-body: 'Times New Roman', serif;
+      --ngo-color: #6de681;
+      --vol-color: #22d3ee;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    button { cursor: pointer; font-family: var(--font-body); }
+    input, textarea, select { font-family: var(--font-body); }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn 0.4s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+    .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* LANDING */
+    #landing { min-height: 100vh; display: flex; flex-direction: column; }
+    .landing-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250,240,220,0.92);
+      backdrop-filter: blur(16px);
+    }
+    .logo { font-family: var(--font-head); font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .landing-hero {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 80px 24px;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: 
+        radial-gradient(ellipse 600px 400px at 20% 50%, rgba(74,222,128,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 500px 300px at 80% 30%, rgba(34,211,238,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25);
+      color: var(--accent); font-size: 15px; font-weight: 500; letter-spacing: 0.5px;
+      padding: 6px 14px; border-radius: 100px; margin-bottom: 28px;
+    }
+    .hero-badge::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+    .hero-title { font-family: var(--font-head); font-size: clamp(42px, 7vw, 80px); font-weight: 900; line-height: 1.05; letter-spacing: -2px; margin-bottom: 20px; max-width: 800px; }
+    .hero-title .hl { color: var(--accent); }
+    .hero-title .hl2 { color: var(--accent2); }
+    .hero-sub { color: var(--text-muted); font-size: 25px; font-weight: 300; max-width: 500px; margin-bottom: 48px; }
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+    /* BUTTONS */
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-sm); font-size: 20px; font-weight: 500; border: none; transition: all 0.2s; }
+    .btn-primary { background: var(--accent); color: #0a0c10; font-weight: 600; }
+    .btn-primary:hover { background: #22c55e; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(74,222,128,0.3); }
+    .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(74,222,128,0.05); }
+    .btn-cyan { background: var(--accent2); color: #0a0c10; font-weight: 600; }
+    .btn-cyan:hover { background: #06b6d4; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(34,211,238,0.3); }
+    .btn-danger { background: rgba(244,63,94,0.15); color: var(--danger); border: 1px solid rgba(244,63,94,0.3); }
+    .btn-danger:hover { background: rgba(244,63,94,0.25); }
+    .btn-ghost { background: transparent; color: var(--text-muted); border: none; }
+    .btn-ghost:hover { color: var(--text); }
+    .btn-sm { padding: 8px 16px; font-size: 13px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    /* AUTH MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; width: 100%; max-width: 460px; animation: fadeIn 0.3s ease; position: relative; margin: auto; }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+    .modal-close:hover { color: var(--text); }
+    .modal-role-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 5px 12px; border-radius: 100px; margin-bottom: 20px; }
+    .ngo-badge { background: rgba(74,222,128,0.1); color: var(--ngo-color); border: 1px solid rgba(74,222,128,0.2); }
+    .vol-badge { background: rgba(34,211,238,0.1); color: var(--vol-color); border: 1px solid rgba(34,211,238,0.2); }
+    .modal-title { font-family: var(--font-head); font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .modal-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+    .tab-row { display: flex; gap: 4px; margin-bottom: 24px; background: var(--bg); border-radius: var(--radius-sm); padding: 4px; }
+    .tab { flex: 1; padding: 9px; border: none; background: none; color: var(--text-muted); border-radius: 6px; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .tab.active { background: var(--accent); color: #0a0c10; font-weight: 700; box-shadow: 0 0 12px rgba(74,222,128,0.5); }
+    .tab:hover { background: var(--surface2); color: var(--text); }
+
+    /* FORM */
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; }
+    .form-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); padding: 11px 14px; font-size: 14px; transition: border-color 0.2s; outline: none; }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,222,128,0.1); }
+    .form-input.cyan:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(34,211,238,0.1); }
+    .form-input::placeholder { color: var(--text-dim); }
+    textarea.form-input { resize: vertical; min-height: 80px; }
+    select.form-input { appearance: none; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-error { color: var(--danger); font-size: 12px; margin-top: 4px; }
+    .form-success { color: var(--accent); font-size: 13px; text-align: center; padding: 10px; background: rgba(74,222,128,0.08); border-radius: var(--radius-sm); margin-top: 12px; }
+
+    /* APP SHELL */
+    #app { display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid var(--border); }
+    .sidebar-logo .logo { font-size: 18px; }
+    .sidebar-role-chip { font-size: 20px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--chip-color, var(--accent)); background: rgba(74,222,128,0.08); padding: 3px 8px; border-radius: 100px; margin-top: 4px; display: inline-block; }
+    .sidebar-nav { padding: 16px 12px; flex: 1; }
+    .nav-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: var(--text-dim); text-transform: uppercase; padding: 8px 8px 6px; margin-top: 8px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); color: var(--text-muted); font-size: 20px; font-weight: 600; cursor: pointer; transition: all 0.18s; border: none; background: none; width: 100%; text-align: left; }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: rgba(74,222,128,0.1); color: var(--accent); }
+    .nav-item.active.cyan { background: rgba(34,211,238,0.1); color: var(--accent2); }
+    .nav-icon { font-size: 17px; width: 20px; text-align: center; }
+    .sidebar-footer { padding: 16px 12px; border-top: 1px solid var(--border); }
+    .user-chip { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface2); border-radius: var(--radius-sm); margin-bottom: 8px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .avatar-ngo { background: rgba(74,222,128,0.2); color: var(--accent); }
+    .avatar-vol { background: rgba(34,211,238,0.2); color: var(--accent2); }
+    .user-info { overflow: hidden; }
+    .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-email { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .main { flex: 1; overflow-y: auto; }
+    .page-header { padding: 32px 40px 0; border-bottom: 1px solid var(--border); padding-bottom: 24px; display: flex; align-items: flex-start; justify-content: space-between; }
+    .page-title { font-family: var(--font-head); font-size: 50px; font-weight: 800; letter-spacing: -0.5px; }
+    .page-subtitle { color: var(--text-muted); font-size: 35px; margin-top: 4px; }
+    .page-content { padding: 28px 40px; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: border-color 0.2s; }
+    .stat-card:hover { border-color: var(--border-hover, var(--accent)); }
+    .stat-label { font-size: 15px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .stat-value { font-family: var(--font-head); font-size: 32px; font-weight: 800; color: var(--stat-color, var(--text)); }
+    .stat-change { font-size: 12px; color: var(--accent); margin-top: 4px; }
+
+    /* SECTION */
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; }
+
+    /* CARDS */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; transition: all 0.2s; }
+
+    /* EVENT CARD */
+    .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .event-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: all 0.25s; cursor: pointer; }
+    .event-card:hover { border-color: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+    .event-header { padding: 20px 20px 0; display: flex; align-items: flex-start; justify-content: space-between; }
+    .event-cat { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 100px; }
+    .event-body { padding: 14px 20px 20px; }
+    .event-title { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .event-desc { color: var(--text-muted); font-size: 20px; line-height: 1.5; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .event-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 15px; color: var(--text-muted); margin-bottom: 16px; }
+    .event-meta-item { display: flex; align-items: center; gap: 4px; }
+    .event-footer { display: flex; align-items: center; justify-content: space-between; }
+    .slots-bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; margin-right: 10px; overflow: hidden; }
+    .slots-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s; }
+    .slots-text { font-size: 15px; color: var(--text-muted); white-space: nowrap; }
+
+    /* VOL ROW */
+    .vol-list { display: flex; flex-direction: column; gap: 12px; }
+    .vol-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; display: flex; align-items: center; gap: 16px; transition: border-color 0.2s; }
+    .vol-info { flex: 1; }
+    .vol-name { font-weight: 600; font-size: 15px; }
+    .vol-email { font-size: 12px; color: var(--text-muted); }
+    .vol-skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .skill-tag { font-size: 11px; padding: 3px 9px; border-radius: 100px; background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+    .status-badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 100px; }
+    .status-pending { background: rgba(251,146,60,0.15); color: var(--warning); }
+    .status-accepted { background: rgba(74,222,128,0.15); color: var(--accent); }
+    .status-rejected { background: rgba(244,63,94,0.15); color: var(--danger); }
+
+    /* SEARCH + FILTER */
+    .search-filter-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .search-box { flex: 1; min-width: 200px; position: relative; }
+    .search-box::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; }
+    .search-box input { padding-left: 36px; }
+    .filter-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; transition: all 0.2s; cursor: pointer; }
+    .filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(74,222,128,0.08); }
+
+    /* NOTIFICATIONS */
+    .notif-list { display: flex; flex-direction: column; gap: 10px; }
+    .notif-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; display: flex; gap: 14px; align-items: flex-start; }
+    .notif-item.unread { border-left: 3px solid var(--accent); }
+    .notif-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+    .notif-text { font-size: 14px; }
+    .notif-time { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* QUESTIONS */
+    .q-list { display: flex; flex-direction: column; gap: 12px; }
+    .q-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+    .q-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .q-author { font-size: 13px; font-weight: 600; }
+    .q-time { font-size: 12px; color: var(--text-muted); }
+    .q-event { font-size: 11px; padding: 3px 9px; background: rgba(34,211,238,0.1); color: var(--accent2); border-radius: 100px; }
+    .q-text { font-size: 14px; color: var(--text); margin-bottom: 12px; }
+    .q-answer { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px 16px; font-size: 13px; color: var(--text-muted); margin-top: 8px; border-left: 3px solid var(--accent); }
+    .q-answer strong { color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+
+    /* PROFILE */
+    .profile-header-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; display: flex; align-items: center; gap: 24px; margin-bottom: 20px; }
+    .profile-avatar-lg { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; flex-shrink: 0; }
+    .profile-avatar-ngo { background: rgba(74,222,128,0.15); color: var(--accent); border: 2px solid rgba(74,222,128,0.3); }
+    .profile-avatar-vol { background: rgba(34,211,238,0.15); color: var(--accent2); border: 2px solid rgba(34,211,238,0.3); }
+    .profile-display-name { font-family: var(--font-head); font-size: 24px; font-weight: 800; }
+    .profile-email { color: var(--text-muted); font-size: 14px; }
+
+    /* TOAST */
+    #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+    .toast { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 18px; font-size: 14px; display: flex; align-items: center; gap: 10px; min-width: 260px; animation: slideIn 0.3s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    .toast.success { border-left: 3px solid var(--accent); }
+    .toast.error { border-left: 3px solid var(--danger); }
+    .toast.info { border-left: 3px solid var(--accent2); }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .empty-desc { font-size: 14px; max-width: 300px; margin: 0 auto 20px; }
+
+    .page-tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--surface); border: 1px solid var(--border); padding: 4px; border-radius: var(--radius-sm); width: fit-content; }
+    .page-tab { padding: 8px 16px; border: none; background: none; color: var(--text-muted); font-size: 13px; font-weight: 500; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+    .page-tab.active { background: var(--surface2); color: var(--text); }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 200px; }
+      .page-content { padding: 20px; }
+      .page-header { padding: 20px 20px 16px; }
+      .landing-nav { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <nav class="landing-nav">
+    <div class="logo">Act<span>Together</span></div>
+    <button class="btn btn-secondary btn-sm" onclick="showLogin()">Sign in</button>
+  </nav>
+  <section class="landing-hero">
+    <div class="hero-bg"></div>
+    <div class="hero-badge">NGO & Volunteer Management Platform</div>
+    <h1 class="hero-title">Connect <span class="hl">NGOs</span><br>with <span class="hl2">Volunteers</span></h1>
+    <p class="hero-sub">Post events, manage volunteers, track impact — all in one place built for the social good sector.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" onclick="showModal('ngo')">I represent an NGO</button>
+      <button class="btn btn-cyan" onclick="showModal('volunteer')">I want to volunteer</button>
+    </div>
+  </section>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <!-- SIGNUP -->
+    <div id="signup-section" class="hidden">
+      <div class="modal-title" id="signup-modal-title">Create Account</div>
+      <div class="modal-sub" id="signup-modal-sub" style="margin-bottom:20px;"></div>
+      <div class="form-group">
+        <label class="form-label" id="name-label">Organisation Name</label>
+        <input class="form-input" id="signup-name" type="text" placeholder="e.g. Green Earth Foundation">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="signup-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="signup-password" type="password" placeholder="Min 6 characters">
+      </div>
+      <div id="extra-fields-ngo">
+        <div class="form-group">
+          <label class="form-label">Organisation Description</label>
+          <textarea class="form-input" id="ngo-desc" placeholder="What does your NGO do?"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input class="form-input" id="ngo-location" type="text" placeholder="City, Country">
+        </div>
+      </div>
+      <div id="extra-fields-vol" class="hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input class="form-input" id="vol-age" type="number" placeholder="18">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input class="form-input" id="vol-location" type="text" placeholder="City">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skills (comma separated)</label>
+          <input class="form-input" id="vol-skills" type="text" placeholder="Teaching, First Aid, IT...">
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:4px;" id="signup-btn" onclick="handleSignup()">Create Account</button>
+      <div id="signup-msg"></div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-section" class="hidden">
+      <div class="modal-title" style="margin-bottom:6px;">Sign In</div>
+      <div class="tab-row" style="margin-bottom:20px;">
+        <button class="tab active" id="tab-ngo" onclick="switchRoleTab('ngo')">🏢 NGO</button>
+        <button class="tab" id="tab-volunteer" onclick="switchRoleTab('volunteer')">🙋 Volunteer</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="login-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="login-password" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" id="login-btn" onclick="handleLogin()">Sign In</button>
+      <div id="login-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo">Act<span>Together</span></div>
+      <div class="sidebar-role-chip" id="sidebar-role-chip">NGO</div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="sidebar-avatar"></div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name"></div>
+          <div class="user-email" id="sidebar-email"></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:center;" onclick="handleLogout()">⬅ Sign Out</button>
+    </div>
+  </aside>
+  <main class="main" id="main-content"></main>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- EVENT MODAL -->
+<div id="event-modal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:560px;">
+    <button class="modal-close" onclick="closeEventModal()">✕</button>
+    <div class="modal-title" style="margin-bottom:20px;">Post New Event</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Event Title</label>
+        <input class="form-input" id="ev-title" placeholder="e.g. Beach Cleanup Drive">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-input" id="ev-category">
+          <option>Environment</option><option>Education</option><option>Healthcare</option>
+          <option>Community</option><option>Animals</option><option>Disaster Relief</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-input" id="ev-desc" placeholder="Describe the event, what volunteers will do..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" id="ev-date" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        <input class="form-input" id="ev-location" placeholder="City or Address">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Max Volunteers</label>
+        <input class="form-input" id="ev-slots" type="number" placeholder="20" value="20">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration (hours)</label>
+        <input class="form-input" id="ev-duration" type="number" placeholder="4" value="4">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:8px;" id="ev-submit-btn" onclick="submitEvent()">Post Event</button>
+    <div id="ev-msg"></div>
+  </div>
+</div>
+
+<!-- APPLY MODAL -->
+<div id="apply-modal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:480px;">
+    <button class="modal-close" onclick="document.getElementById('apply-modal').classList.add('hidden')">✕</button>
+    <div class="modal-role-badge vol-badge">🙋 Apply to Volunteer</div>
+    <div class="modal-title" style="margin-bottom:4px;" id="apply-event-name">Event Name</div>
+    <div class="modal-sub" id="apply-event-org" style="margin-bottom:20px;"></div>
+    <div class="form-group">
+      <label class="form-label">Why do you want to volunteer for this event?</label>
+      <textarea class="form-input cyan" id="apply-message" placeholder="Tell the NGO about your motivation and relevant skills..." style="min-height:100px;"></textarea>
+    </div>
+    <button class="btn btn-cyan" style="width:100%; justify-content:center;" id="apply-submit-btn" onclick="submitApplication()">Submit Application</button>
+    <div id="apply-msg"></div>
+  </div>
+</div>
+
+<!-- QUESTION MODAL -->
+<div id="question-modal" class="modal-overlay hidden">
+  <div class="modal" style="max-width:460px;">
+    <button class="modal-close" onclick="document.getElementById('question-modal').classList.add('hidden')">✕</button>
+    <div class="modal-role-badge vol-badge">❓ Ask a Question</div>
+    <div class="modal-title" style="margin-bottom:4px;" id="q-event-name">Event Name</div>
+    <div class="modal-sub" style="margin-bottom:20px;">Your question will be sent to the NGO</div>
+    <div class="form-group">
+      <label class="form-label">Your Question</label>
+      <textarea class="form-input cyan" id="q-text" placeholder="e.g. What should volunteers bring? Is transport provided?"></textarea>
+    </div>
+    <button class="btn btn-cyan" style="width:100%; justify-content:center;" id="q-submit-btn" onclick="submitQuestion()">Send Question</button>
+    <div id="q-msg"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// SUPABASE INITIALIZATION 
+const SUPABASE_URL = 'https://agfanealipuktrigshpy.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnZmFuZWFsaXB1a3RyaWdzaHB5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwMzk1OTAsImV4cCI6MjA4ODYxNTU5MH0.oHq-e0gcLNTHxEib6amUAodMEddp8YKyKuNV_xPt7TM';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// APP STATE
+const AppState = {
+  currentUser: null,
+  profile: null,
+  role: null,
+  currentPage: null,
+  selectedEventId: null,
+  activeFilters: new Set(),
+  searchQuery: '',
+};
+
+// UTILITIES 
+function sanitize(str) {
+  const d = document.createElement('div');
+  d.textContent = String(str || '');
+  return d.innerHTML;
+}
+
+function toast(msg, type = 'info') {
+  const tc = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]}</span><span>${sanitize(msg)}</span>`;
+  tc.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function setLoading(btnId, loading, text = '') {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.innerHTML = loading ? `<span class="spinner"></span> Loading…` : text;
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  return new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - new Date(ts);
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+}
+
+function getCatColor(cat) {
+  const map = {
+    'Environment': { bg: 'rgba(74,222,128,0.12)', color: '#4ade80' },
+    'Education': { bg: 'rgba(250,204,21,0.12)', color: '#facc15' },
+    'Healthcare': { bg: 'rgba(244,63,94,0.12)', color: '#f43f5e' },
+    'Community': { bg: 'rgba(168,85,247,0.12)', color: '#a855f7' },
+    'Animals': { bg: 'rgba(249,115,22,0.12)', color: '#f97316' },
+    'Disaster Relief': { bg: 'rgba(34,211,238,0.12)', color: '#22d3ee' },
+    'Other': { bg: 'rgba(148,163,184,0.12)', color: '#94a3b8' },
+  };
+  return map[cat] || map['Other'];
+}
+
+// AUTH MODAL
+let currentModalRole = 'ngo';
+
+function showModal(role) {
+  currentModalRole = role;
+  const isNgo = role === 'ngo';
+  document.getElementById('auth-modal').classList.remove('hidden');
+  document.getElementById('login-section').classList.add('hidden');
+  document.getElementById('signup-section').classList.remove('hidden');
+  document.getElementById('signup-modal-title').textContent = isNgo ? 'NGO Sign Up' : 'Volunteer Sign Up';
+  document.getElementById('signup-modal-sub').textContent = isNgo ? 'Create your NGO account' : 'Create your volunteer account';
+  document.getElementById('name-label').textContent = isNgo ? 'Organisation Name' : 'Full Name';
+  document.getElementById('signup-name').placeholder = isNgo ? 'e.g. Green Earth Foundation' : 'Your full name';
+  document.getElementById('extra-fields-ngo').classList.toggle('hidden', !isNgo);
+  document.getElementById('extra-fields-vol').classList.toggle('hidden', isNgo);
+}
+
+function showLogin() {
+  currentModalRole = 'ngo';
+  document.getElementById('auth-modal').classList.remove('hidden');
+  document.getElementById('signup-section').classList.add('hidden');
+  document.getElementById('login-section').classList.remove('hidden');
+}
+
+function switchRoleTab(role) {
+  currentModalRole = role;
+  document.getElementById('tab-ngo').classList.toggle('active', role === 'ngo');
+  document.getElementById('tab-volunteer').classList.toggle('active', role === 'volunteer');
+}
+
+function closeModal() {
+  document.getElementById('auth-modal').classList.add('hidden');
+}
+
+// AUTH
+async function handleLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const msgEl = document.getElementById('login-msg');
+  if (!email || !password) { msgEl.innerHTML = '<div class="form-error">Please fill all fields.</div>'; return; }
+  setLoading('login-btn', true);
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  if (error) {
+    setLoading('login-btn', false, 'Sign In');
+    msgEl.innerHTML = `<div class="form-error">${sanitize(error.message)}</div>`;
+    return;
+  }
+  await loadUserProfile(data.user);
+}
+
+async function handleSignup() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const msgEl = document.getElementById('signup-msg');
+  if (!name || !email || !password) { msgEl.innerHTML = '<div class="form-error">Please fill all required fields.</div>'; return; }
+  setLoading('signup-btn', true);
+  const { data, error } = await db.auth.signUp({ email, password });
+  if (error) {
+    setLoading('signup-btn', false, 'Create Account');
+    msgEl.innerHTML = `<div class="form-error">${sanitize(error.message)}</div>`;
+    return;
+  }
+  const userId = data.user?.id;
+  if (!userId) {
+    setLoading('signup-btn', false, 'Create Account');
+    msgEl.innerHTML = '<div class="form-success">Check your email to confirm your account, then sign in.</div>';
+    return;
+  }
+  let profileError;
+  if (currentModalRole === 'ngo') {
+    const desc = document.getElementById('ngo-desc').value.trim();
+    const location = document.getElementById('ngo-location').value.trim();
+    const { error: e } = await db.from('ngo_profiles').insert({ id: userId, name, email, description: desc, location });
+    profileError = e;
+  } else {
+    const age = document.getElementById('vol-age').value;
+    const location = document.getElementById('vol-location').value.trim();
+    const skills = document.getElementById('vol-skills').value.split(',').map(s => s.trim()).filter(Boolean);
+    const { error: e } = await db.from('volunteer_profiles').insert({ id: userId, name, email, age, location, skills });
+    profileError = e;
+  }
+  setLoading('signup-btn', false, 'Create Account');
+  if (profileError) { msgEl.innerHTML = `<div class="form-error">${sanitize(profileError.message)}</div>`; return; }
+  msgEl.innerHTML = '<div class="form-success">Account created! Logging you in...</div>';
+  await loadUserProfile(data.user);
+}
+
+async function handleLogout() {
+  await db.auth.signOut();
+  AppState.currentUser = null; AppState.profile = null; AppState.role = null;
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('landing').classList.remove('hidden');
+  toast('Signed out successfully.', 'info');
+}
+
+async function loadUserProfile(user) {
+  if (!user) return;
+  AppState.currentUser = user;
+  const { data: ngo, error: ngoErr } = await db.from('ngo_profiles').select('*').eq('id', user.id).single();
+  if (ngo) { AppState.profile = ngo; AppState.role = 'ngo'; launchApp(); return; }
+  const { data: vol, error: volErr } = await db.from('volunteer_profiles').select('*').eq('id', user.id).single();
+  if (vol) { AppState.profile = vol; AppState.role = 'volunteer'; launchApp(); return; }
+  setLoading('login-btn', false, 'Sign In');
+  toast('Profile not found. Please sign up.', 'error');
+}
+
+// APP LAUNCH
+function launchApp() {
+  document.getElementById('auth-modal').classList.add('hidden');
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  const isNgo = AppState.role === 'ngo';
+  document.getElementById('sidebar-name').textContent = AppState.profile.name;
+  document.getElementById('sidebar-email').textContent = AppState.profile.email;
+  const chip = document.getElementById('sidebar-role-chip');
+  chip.textContent = isNgo ? 'NGO' : 'VOLUNTEER';
+  chip.style.cssText = isNgo
+    ? 'background:rgba(74,222,128,0.08);color:var(--ngo-color)'
+    : 'background:rgba(34,211,238,0.08);color:var(--vol-color)';
+  const av = document.getElementById('sidebar-avatar');
+  av.className = `avatar ${isNgo ? 'avatar-ngo' : 'avatar-vol'}`;
+  av.textContent = AppState.profile.name.charAt(0).toUpperCase();
+  buildSidebar();
+  navigateTo(isNgo ? 'ngo-dashboard' : 'vol-dashboard');
+}
+
+// SIDEBAR 
+function buildSidebar() {
+  const nav = document.getElementById('sidebar-nav');
+  const isNgo = AppState.role === 'ngo';
+  const items = isNgo ? [
+    { id: 'ngo-dashboard', icon: '📊', label: 'Dashboard' },
+    { id: 'ngo-events', icon: '📅', label: 'My Events' },
+    { id: 'ngo-volunteers', icon: '👥', label: 'Volunteers' },
+    { id: 'ngo-questions', icon: '❓', label: 'Questions' },
+    { id: 'ngo-notifications', icon: '🔔', label: 'Notifications' },
+    { id: 'ngo-profile', icon: '⚙️', label: 'Profile' },
+  ] : [
+    { id: 'vol-dashboard', icon: '🏠', label: 'Dashboard' },
+    { id: 'vol-discover', icon: '🔍', label: 'Discover Events' },
+    { id: 'vol-applications', icon: '📋', label: 'My Applications' },
+    { id: 'vol-questions', icon: '❓', label: 'My Questions' },
+    { id: 'vol-notifications', icon: '🔔', label: 'Notifications' },
+    { id: 'vol-profile', icon: '👤', label: 'Profile' },
+  ];
+  nav.innerHTML = items.map(item => `
+    <button class="nav-item ${isNgo ? '' : 'cyan'}" id="nav-${item.id}" onclick="navigateTo('${item.id}')">
+      <span class="nav-icon">${item.icon}</span>${item.label}
+    </button>
+  `).join('');
+}
+
+function setActiveNav(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById(`nav-${page}`);
+  if (el) el.classList.add('active');
+}
+
+function navigateTo(page) {
+  AppState.currentPage = page;
+  setActiveNav(page);
+  const pages = {
+    'ngo-dashboard': renderNgoDashboard,
+    'ngo-events': renderNgoEvents,
+    'ngo-volunteers': renderNgoVolunteers,
+    'ngo-questions': renderNgoQuestions,
+    'ngo-notifications': renderNotifications,
+    'ngo-profile': renderNgoProfile,
+    'vol-dashboard': renderVolDashboard,
+    'vol-discover': renderVolDiscover,
+    'vol-applications': renderVolApplications,
+    'vol-questions': renderVolQuestions,
+    'vol-notifications': renderNotifications,
+    'vol-profile': renderVolProfile,
+  };
+  if (pages[page]) pages[page]();
+}
+
+function setMainHTML(html) {
+  document.getElementById('main-content').innerHTML = html;
+}
+
+// NGO DASHBOARD 
+async function renderNgoDashboard() {
+  setMainHTML(`
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">Welcome back, ${sanitize(AppState.profile.name)}</div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="stats-grid" id="dash-stats">
+        <div class="stat-card"><div class="stat-label">Loading...</div></div>
+      </div>
+      <div class="section-header">
+        <div class="section-title">Recent Events</div>
+        <button class="btn btn-primary btn-sm" onclick="navigateTo('ngo-events')">View All</button>
+      </div>
+      <div id="dash-events"></div>
+    </div>`);
+
+  const uid = AppState.currentUser.id;
+  const { data: events } = await db.from('events').select('*').eq('ngo_id', uid);
+  const eventIds = (events || []).map(e => e.id);
+  const { data: apps } = eventIds.length
+    ? await db.from('applications').select('id, status').in('event_id', eventIds)
+    : { data: [] };
+
+  const totalEvents = events?.length || 0;
+  const totalApps = apps?.length || 0;
+  const accepted = apps?.filter(a => a.status === 'accepted').length || 0;
+  const pending = apps?.filter(a => a.status === 'pending').length || 0;
+
+  // Accepted count per event 
+  const acceptedPerEvent = {};
+  (apps || []).filter(a => a.status === 'accepted').forEach(a => {
+    acceptedPerEvent[a.event_id] = (acceptedPerEvent[a.event_id] || 0) + 1;
+  });
+  (events || []).forEach(e => { e._accepted = acceptedPerEvent[e.id] || 0; });
+
+  const dashStats = document.getElementById('dash-stats');
+  if (dashStats) dashStats.innerHTML = `
+    <div class="stat-card" style="--stat-color:var(--accent)"><div class="stat-label">Total Events</div><div class="stat-value">${totalEvents}</div></div>
+    <div class="stat-card" style="--stat-color:var(--accent2)"><div class="stat-label">Applications</div><div class="stat-value">${totalApps}</div></div>
+    <div class="stat-card" style="--stat-color:var(--warning)"><div class="stat-label">Pending Review</div><div class="stat-value">${pending}</div></div>
+    <div class="stat-card" style="--stat-color:var(--accent)"><div class="stat-label">Accepted</div><div class="stat-value">${accepted}</div></div>
+  `;
+
+  const recentEvents = (events || []).slice(0, 4);
+  const dashEvents = document.getElementById('dash-events');
+  if (dashEvents) dashEvents.innerHTML = recentEvents.length
+    ? `<div class="events-grid">${recentEvents.map(e => renderEventCard(e, true)).join('')}</div>`
+    : `<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">No events yet</div><div class="empty-desc">Post your first event to get started</div><button class="btn btn-primary" onclick="openEventModal()">Post Event</button></div>`;
+}
+
+// NGO EVENTS 
+async function renderNgoEvents() {
+  setMainHTML(`
+    <div class="page-header">
+      <div>
+        <div class="page-title">My Events</div>
+        <div class="page-subtitle">Manage your posted events</div>
+      </div>
+      <button class="btn btn-primary" onclick="openEventModal()">+ Post Event</button>
+    </div>
+    <div class="page-content">
+      <div class="search-filter-row">
+        <div class="search-box"><input class="form-input" placeholder="Search events..." oninput="filterNgoEvents(this.value)" id="ev-search"></div>
+      </div>
+      <div id="ngo-events-list"></div>
+    </div>`);
+  await loadNgoEvents();
+}
+
+async function loadNgoEvents(search = '') {
+  const uid = AppState.currentUser.id;
+  const { data: events } = await db.from('events').select('*').eq('ngo_id', uid).order('created_at', { ascending: false });
+  let filtered = events || [];
+  if (search) filtered = filtered.filter(e =>
+    e.title.toLowerCase().includes(search.toLowerCase()) ||
+    (e.description || '').toLowerCase().includes(search.toLowerCase())
+  );
+  const el = document.getElementById('ngo-events-list');
+  if (!el) return;
+  el.innerHTML = filtered.length
+    ? `<div class="events-grid">${filtered.map(e => renderEventCard(e, true)).join('')}</div>`
+    : `<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">No events found</div><button class="btn btn-primary" onclick="openEventModal()">Post First Event</button></div>`;
+}
+
+function filterNgoEvents(val) {
+  loadNgoEvents(val);
+}
+
+function renderEventCard(ev, isOwner = false) {
+  const cat = getCatColor(ev.category);
+  const slots = ev.max_slots || 20;
+  const filled = ev._accepted !== undefined ? ev._accepted : (ev.accepted_count || 0);
+  const pct = Math.min(100, Math.round((filled / slots) * 100));
+  const safeTitle = sanitize(ev.title);
+  const safeDesc = sanitize(ev.description || '');
+  const safeLocation = sanitize(ev.location || 'TBD');
+  const safeNgoName = sanitize(ev.ngo_name || 'NGO');
+  const safeCat = sanitize(ev.category || 'General');
+  return `<div class="event-card fade-in">
+    <div class="event-header">
+      <span class="event-cat" style="background:${cat.bg};color:${cat.color}">${safeCat}</span>
+      ${isOwner ? `<button class="btn btn-danger btn-sm" onclick="deleteEvent('${ev.id}')">🗑</button>` : ''}
+    </div>
+    <div class="event-body">
+      <div class="event-title">${safeTitle}</div>
+      <div class="event-desc">${safeDesc}</div>
+      <div class="event-meta">
+        <span class="event-meta-item">📅 ${formatDate(ev.event_date)}</span>
+        <span class="event-meta-item">📍 ${safeLocation}</span>
+        <span class="event-meta-item">⏱ ${ev.duration || 0}h</span>
+      </div>
+      <div class="event-footer">
+        <div class="slots-bar"><div class="slots-fill" style="width:${pct}%"></div></div>
+        <span class="slots-text">${filled}/${slots} slots</span>
+      </div>
+      ${!isOwner ? `<div style="margin-top:14px; display:flex; gap:8px;">
+        <button class="btn btn-cyan btn-sm" style="flex:1; justify-content:center;" onclick="openApply('${ev.id}','${safeTitle}','${safeNgoName}')">Apply</button>
+        <button class="btn btn-secondary btn-sm" onclick="openQuestion('${ev.id}','${safeTitle}')">Ask ?</button>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+async function deleteEvent(id) {
+  if (!confirm('Delete this event?')) return;
+  await db.from('events').delete().eq('id', id);
+  toast('Event deleted.', 'success');
+  if (AppState.currentPage === 'ngo-events') loadNgoEvents();
+  else renderNgoDashboard();
+}
+
+// POST EVENT MODAL 
+function openEventModal() {
+  document.getElementById('event-modal').classList.remove('hidden');
+  document.getElementById('ev-date').min = new Date().toISOString().split('T')[0];
+  document.getElementById('ev-msg').innerHTML = '';
+  setLoading('ev-submit-btn', false, 'Post Event');
+}
+
+function closeEventModal() {
+  document.getElementById('event-modal').classList.add('hidden');
+}
+
+async function submitEvent() {
+  const title = document.getElementById('ev-title').value.trim();
+  const desc = document.getElementById('ev-desc').value.trim();
+  const date = document.getElementById('ev-date').value;
+  const location = document.getElementById('ev-location').value.trim();
+  const category = document.getElementById('ev-category').value;
+  const slots = parseInt(document.getElementById('ev-slots').value) || 20;
+  const duration = parseInt(document.getElementById('ev-duration').value) || 4;
+  const msgEl = document.getElementById('ev-msg');
+  if (!title || !date) { msgEl.innerHTML = '<div class="form-error">Title and date are required.</div>'; return; }
+  setLoading('ev-submit-btn', true);
+  const { error } = await db.from('events').insert({
+    title, description: desc, event_date: date, location, category,
+    max_slots: slots, duration, ngo_id: AppState.currentUser.id,
+    ngo_name: AppState.profile.name, accepted_count: 0
+  });
+  setLoading('ev-submit-btn', false, 'Post Event');
+  if (error) { msgEl.innerHTML = `<div class="form-error">${sanitize(error.message)}</div>`; return; }
+  toast('Event posted successfully!', 'success');
+  closeEventModal();
+  if (AppState.currentPage === 'ngo-events') loadNgoEvents();
+  if (AppState.currentPage === 'ngo-dashboard') renderNgoDashboard();
+}
+
+// NGO VOLUNTEERS 
+async function renderNgoVolunteers() {
+  setMainHTML(`
+    <div class="page-header">
+      <div>
+        <div class="page-title">Volunteers</div>
+        <div class="page-subtitle">Review and manage applications</div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="page-tabs">
+        <button class="page-tab active" onclick="switchVolTab('pending', this)">Pending</button>
+        <button class="page-tab" onclick="switchVolTab('accepted', this)">Accepted</button>
+        <button class="page-tab" onclick="switchVolTab('rejected', this)">Rejected</button>
+        <button class="page-tab" onclick="switchVolTab('all', this)">All</button>
+      </div>
+      <div id="vol-app-list"></div>
+    </div>`);
+  loadVolApplications('pending');
+}
+
+async function switchVolTab(status, btn) {
+  document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  loadVolApplications(status);
+}
+
+async function loadVolApplications(status) {
+  const uid = AppState.currentUser.id;
+  let q = db.from('applications')
+    .select('*, events(title, event_date, category), volunteer_profiles(name, email, skills, age, location)')
+    .eq('ngo_id', uid);
+  if (status !== 'all') q = q.eq('status', status);
+  q = q.order('created_at', { ascending: false });
+  const { data: apps } = await q;
+  const el = document.getElementById('vol-app-list');
+  if (!el) return;
+  if (!apps || apps.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">No ${sanitize(status)} applications</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="vol-list">${apps.map(app => {
+    const vol = app.volunteer_profiles || {};
+    const ev = app.events || {};
+    const skills = Array.isArray(vol.skills) ? vol.skills : (vol.skills || '').split(',').filter(Boolean);
+    return `<div class="vol-row fade-in">
+      <div class="avatar avatar-vol">${sanitize((vol.name||'V').charAt(0).toUpperCase())}</div>
+      <div class="vol-info">
+        <div class="vol-name">${sanitize(vol.name || 'Unknown')}</div>
+        <div class="vol-email">${sanitize(vol.email || '')}${vol.age ? ` · Age ${sanitize(vol.age)}` : ''}${vol.location ? ` · ${sanitize(vol.location)}` : ''}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin:4px 0;">${ev.title ? `Applied to: <strong style="color:var(--text)">${sanitize(ev.title)}</strong>` : ''}</div>
+        ${skills.length ? `<div class="vol-skills">${skills.map(s=>`<span class="skill-tag">${sanitize(s)}</span>`).join('')}</div>` : ''}
+        ${app.message ? `<div style="font-size:13px;color:var(--text-muted);margin-top:8px;padding:10px;background:var(--surface2);border-radius:8px;">"${sanitize(app.message)}"</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+        <span class="status-badge status-${app.status}">${sanitize(app.status)}</span>
+        ${app.status === 'pending' ? `
+          <button class="btn btn-primary btn-sm" onclick="updateApp('${app.id}','accepted','${app.event_id}','${sanitize(ev.title||'')}')">Accept</button>
+          <button class="btn btn-danger btn-sm" onclick="updateApp('${app.id}','rejected','${app.event_id}','${sanitize(ev.title||'')}')">Reject</button>` : ''}
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+async function updateApp(appId, status, eventId, eventTitle) {
+  await db.from('applications').update({ status }).eq('id', appId);
+  if (status === 'accepted') {
+    const { data: ev } = await db.from('events').select('accepted_count').eq('id', eventId).single();
+    if (ev) {
+      await db.from('events').update({ accepted_count: (ev.accepted_count || 0) + 1 }).eq('id', eventId);
+    }
+    const { data: app } = await db.from('applications').select('volunteer_id').eq('id', appId).single();
+    if (app) {
+      await db.from('notifications').insert({
+        user_id: app.volunteer_id,
+        message: `Your application for "${eventTitle}" was accepted! 🎉`,
+        type: 'accepted'
+      });
+    }
+  }
+  toast(`Application ${status}!`, 'success');
+  const activeTab = document.querySelector('.page-tab.active');
+  loadVolApplications(activeTab?.textContent?.toLowerCase() || 'pending');
+}
+
+// NGO QUESTIONS 
+async function renderNgoQuestions() {
+  setMainHTML(`
+    <div class="page-header">
+      <div>
+        <div class="page-title">Questions</div>
+        <div class="page-subtitle">Questions from volunteers about your events</div>
+      </div>
+    </div>
+    <div class="page-content"><div id="q-container"></div></div>`);
+  const uid = AppState.currentUser.id;
+  const { data: qs } = await db.from('questions')
+    .select('*, events(title), volunteer_profiles(name)')
+    .eq('ngo_id', uid)
+    .order('created_at', { ascending: false });
+  const el = document.getElementById('q-container');
+  if (!qs || !qs.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">❓</div><div class="empty-title">No questions yet</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="q-list">${qs.map(q => `
+    <div class="q-item fade-in">
+      <div class="q-meta">
+        <div class="avatar avatar-vol" style="width:28px;height:28px;font-size:11px;">${sanitize((q.volunteer_profiles?.name||'V').charAt(0))}</div>
+        <span class="q-author">${sanitize(q.volunteer_profiles?.name || 'Volunteer')}</span>
+        <span class="q-time">${timeAgo(q.created_at)}</span>
+        ${q.events?.title ? `<span class="q-event">${sanitize(q.events.title)}</span>` : ''}
+      </div>
+      <div class="q-text">${sanitize(q.question)}</div>
+      ${q.answer
+        ? `<div class="q-answer"><strong>Your Answer</strong>${sanitize(q.answer)}</div>`
+        : `<div style="display:flex;gap:8px;margin-top:10px;">
+            <input class="form-input" id="ans-${q.id}" placeholder="Type your answer..." style="flex:1;">
+            <button class="btn btn-primary btn-sm" onclick="answerQuestion('${q.id}','${sanitize(q.events?.title||'')}','${q.volunteer_id}')">Answer</button>
+           </div>`}
+    </div>
+  `).join('')}</div>`;
+}
+
+async function answerQuestion(qId, eventTitle, volunteerId) {
+  const ansEl = document.getElementById(`ans-${qId}`);
+  if (!ansEl) return;
+  const ans = ansEl.value.trim();
+  if (!ans) return;
+  await db.from('questions').update({ answer: ans }).eq('id', qId);
+  await db.from('notifications').insert({
+    user_id: volunteerId,
+    message: `Your question about "${eventTitle}" was answered by the NGO.`,
+    type: 'answer'
+  });
+  toast('Answer posted!', 'success');
+  renderNgoQuestions();
+}
+
+// NOTIFICATIONS
+async function renderNotifications() {
+  setMainHTML(`
+    <div class="page-header">
+      <div>
+        <div class="page-title">Notifications</div>
+        <div class="page-subtitle">Recent updates and alerts</div>
+      </div>
+    </div>
+    <div class="page-content"><div id="notif-list"></div></div>`);
+  const { data: notifs } = await db.from('notifications')
+    .select('*').eq('user_id', AppState.currentUser.id)
+    .order('created_at', { ascending: false });
+
+  const el = document.getElementById('notif-list');
+  if (!notifs || !notifs.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-title">All caught up!</div><div class="empty-desc">No notifications yet.</div></div>`;
+    await db.from('notifications').update({ read: true }).eq('user_id', AppState.currentUser.id);
+    return;
+  }
+
+  el.innerHTML = `<div class="notif-list">${notifs.map(n => `
+    <div class="notif-item ${n.read ? '' : 'unread'} fade-in">
+      ${!n.read ? '<div class="notif-dot"></div>' : '<div style="width:8px;"></div>'}
+      <div>
+        <div class="notif-text">${sanitize(n.message)}</div>
+        <div class="notif-time">${timeAgo(n.created_at)}</div>
+      </div>
+    </div>
+  `).join('')}</div>`;
+
+  await db.from('notifications').update({ read: true }).eq('user_id', AppState.currentUser.id);
+}
+
+// NGO PROFILE
+function renderNgoProfile() {
+  const p = AppState.profile;
+  setMainHTML(`
+    <div class="page-header"><div><div class="page-title">Profile</div></div></div>
+    <div class="page-content">
+      <div class="profile-header-card">
+        <div class="profile-avatar-lg profile-avatar-ngo">${sanitize(p.name.charAt(0))}</div>
+        <div>
+          <div class="profile-display-name">${sanitize(p.name)}</div>
+          <div class="profile-email">${sanitize(p.email)}</div>
+          ${p.location ? `<div style="font-size:13px;color:var(--text-muted);margin-top:4px;">📍 ${sanitize(p.location)}</div>` : ''}
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px;">Edit Profile</div>
+        <div class="form-group"><label class="form-label">Organisation Name</label><input class="form-input" id="p-name" value="${sanitize(p.name)}"></div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="p-desc">${sanitize(p.description||'')}</textarea></div>
+        <div class="form-group"><label class="form-label">Location</label><input class="form-input" id="p-location" value="${sanitize(p.location||'')}"></div>
+        <button class="btn btn-primary" onclick="saveNgoProfile()">Save Changes</button>
+        <div id="profile-msg"></div>
+      </div>
+    </div>`);
+}
+
+async function saveNgoProfile() {
+  const name = document.getElementById('p-name').value.trim();
+  const desc = document.getElementById('p-desc').value.trim();
+  const location = document.getElementById('p-location').value.trim();
+  const { error } = await db.from('ngo_profiles').update({ name, description: desc, location }).eq('id', AppState.currentUser.id);
+  if (error) { document.getElementById('profile-msg').innerHTML = `<div class="form-error">${sanitize(error.message)}</div>`; return; }
+  AppState.profile.name = name; AppState.profile.description = desc; AppState.profile.location = location;
+  document.getElementById('sidebar-name').textContent = name;
+  toast('Profile updated!', 'success');
+}
+
+// VOLUNTEER DASHBOARD 
+async function renderVolDashboard() {
+  setMainHTML(`
+    <div class="page-header">
+      <div>
+        <div class="page-title">My Dashboard</div>
+        <div class="page-subtitle">Welcome back, ${sanitize(AppState.profile.name)}</div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="stats-grid" id="vol-stats"></div>
+      <div class="section-header">
+        <div class="section-title">Discover Events</div>
+        <button class="btn btn-cyan btn-sm" onclick="navigateTo('vol-discover')">Browse All</button>
+      </div>
+      <div id="vol-recent-events"></div>
+    </div>`);
+
+  const uid = AppState.currentUser.id;
+  const { data: myApps } = await db.from('applications').select('status').eq('volunteer_id', uid);
+  const total = myApps?.length || 0;
+  const accepted = myApps?.filter(a => a.status === 'accepted').length || 0;
+  const pending = myApps?.filter(a => a.status === 'pending').length || 0;
+
+  const volStats = document.getElementById('vol-stats');
+  if (volStats) volStats.innerHTML = `
+    <div class="stat-card" style="--stat-color:var(--accent2)"><div class="stat-label">Applications</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card" style="--stat-color:var(--accent)"><div class="stat-label">Accepted</div><div class="stat-value">${accepted}</div></div>
+    <div class="stat-card" style="--stat-color:var(--warning)"><div class="stat-label">Pending</div><div class="stat-value">${pending}</div></div>
+  `;
+
+  const { data: events } = await db.from('events').select('*').order('created_at', { ascending: false }).limit(6);
+  const volRecent = document.getElementById('vol-recent-events');
+  if (volRecent) volRecent.innerHTML = events?.length
+    ? `<div class="events-grid">${events.map(e => renderEventCard(e)).join('')}</div>`
+    : `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No events yet</div></div>`;
+}
+
+// VOLUNTEER DISCOVER 
+async function renderVolDiscover() {
+  AppState.activeFilters.clear();
+  setMainHTML(`
+    <div class="page-header">
+      <div>
+        <div class="page-title">Discover Events</div>
+        <div class="page-subtitle">Find opportunities to make a difference</div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="search-filter-row">
+        <div class="search-box"><input class="form-input" id="discover-search" placeholder="Search events..." oninput="searchEvents(this.value)"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="cat-filters">
+          ${['Environment','Education','Healthcare','Community','Animals','Disaster Relief'].map(c =>
+            `<button class="filter-btn" onclick="toggleCatFilter('${c}', this)">${c}</button>`
+          ).join('')}
+        </div>
+      </div>
+      <div id="discover-grid"></div>
+    </div>`);
+  await loadDiscoverEvents();
+}
+
+async function loadDiscoverEvents() {
+  const search = (document.getElementById('discover-search')?.value || '').toLowerCase();
+  const { data: events } = await db.from('events').select('*').order('event_date', { ascending: true });
+  let filtered = events || [];
+  if (search) filtered = filtered.filter(e =>
+    e.title.toLowerCase().includes(search) || (e.description || '').toLowerCase().includes(search)
+  );
+  if (AppState.activeFilters.size > 0) filtered = filtered.filter(e => AppState.activeFilters.has(e.category));
+  const el = document.getElementById('discover-grid');
+  if (!el) return;
+  el.innerHTML = filtered.length
+    ? `<div class="events-grid">${filtered.map(e => renderEventCard(e)).join('')}</div>`
+    : `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No events found</div><div class="empty-desc">Try different search terms or filters</div></div>`;
+}
+
+function searchEvents() { loadDiscoverEvents(); }
+
+function toggleCatFilter(cat, btn) {
+  if (AppState.activeFilters.has(cat)) { AppState.activeFilters.delete(cat); btn.classList.remove('active'); }
+  else { AppState.activeFilters.add(cat); btn.classList.add('active'); }
+  loadDiscoverEvents();
+}
+
+// APPLY TO EVENT 
+function openApply(eventId, title, orgName) {
+  AppState.selectedEventId = eventId;
+  document.getElementById('apply-event-name').textContent = title;
+  document.getElementById('apply-event-org').textContent = `by ${orgName}`;
+  document.getElementById('apply-message').value = '';
+  document.getElementById('apply-msg').innerHTML = '';
+  setLoading('apply-submit-btn', false, 'Submit Application');
+  document.getElementById('apply-modal').classList.remove('hidden');
+}
+
+async function submitApplication() {
+  const msg = document.getElementById('apply-message').value.trim();
+  const msgEl = document.getElementById('apply-msg');
+  if (!msg) { msgEl.innerHTML = '<div class="form-error">Please add a message.</div>'; return; }
+  setLoading('apply-submit-btn', true);
+  const uid = AppState.currentUser.id;
+  // Check duplicate
+  const { data: existing } = await db.from('applications').select('id').eq('volunteer_id', uid).eq('event_id', AppState.selectedEventId);
+  if (existing && existing.length > 0) {
+    setLoading('apply-submit-btn', false, 'Submit Application');
+    msgEl.innerHTML = '<div class="form-error">You have already applied to this event.</div>';
+    return;
+  }
+  const { data: ev } = await db.from('events').select('ngo_id, title').eq('id', AppState.selectedEventId).single();
+  if (!ev) {
+    setLoading('apply-submit-btn', false, 'Submit Application');
+    msgEl.innerHTML = '<div class="form-error">Event not found.</div>';
+    return;
+  }
+  const { error } = await db.from('applications').insert({
+    volunteer_id: uid, event_id: AppState.selectedEventId,
+    ngo_id: ev.ngo_id, message: msg, status: 'pending'
+  });
+  setLoading('apply-submit-btn', false, 'Submit Application');
+  if (error) { msgEl.innerHTML = `<div class="form-error">${sanitize(error.message)}</div>`; return; }
+  await db.from('notifications').insert({
+    user_id: ev.ngo_id,
+    message: `${AppState.profile.name} applied to your event "${ev.title}"`,
+    type: 'application'
+  });
+  document.getElementById('apply-modal').classList.add('hidden');
+  toast('Application submitted!', 'success');
+}
+
+// ASK QUESTION
+function openQuestion(eventId, title) {
+  AppState.selectedEventId = eventId;
+  document.getElementById('q-event-name').textContent = title;
+  document.getElementById('q-text').value = '';
+  document.getElementById('q-msg').innerHTML = '';
+  setLoading('q-submit-btn', false, 'Send Question');
+  document.getElementById('question-modal').classList.remove('hidden');
+}
+
+async function submitQuestion() {
+  const text = document.getElementById('q-text').value.trim();
+  const msgEl = document.getElementById('q-msg');
+  if (!text) { msgEl.innerHTML = '<div class="form-error">Please enter a question.</div>'; return; }
+  setLoading('q-submit-btn', true);
+  const { data: ev } = await db.from('events').select('ngo_id, title').eq('id', AppState.selectedEventId).single();
+  if (!ev) {
+    setLoading('q-submit-btn', false, 'Send Question');
+    msgEl.innerHTML = '<div class="form-error">Event not found.</div>';
+    return;
+  }
+  const { error } = await db.from('questions').insert({
+    volunteer_id: AppState.currentUser.id,
+    event_id: AppState.selectedEventId,
+    ngo_id: ev.ngo_id, question: text
+  });
+  setLoading('q-submit-btn', false, 'Send Question');
+  if (error) { msgEl.innerHTML = `<div class="form-error">${sanitize(error.message)}</div>`; return; }
+  await db.from('notifications').insert({
+    user_id: ev.ngo_id,
+    message: `New question about "${ev.title}" from ${AppState.profile.name}`,
+    type: 'question'
+  });
+  document.getElementById('question-modal').classList.add('hidden');
+  toast('Question sent!', 'success');
+}
+
+// VOLUNTEER APPLICATIONS 
+async function renderVolApplications() {
+  setMainHTML(`
+    <div class="page-header">
+      <div>
+        <div class="page-title">My Applications</div>
+        <div class="page-subtitle">Track your volunteer applications</div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="page-tabs">
+        <button class="page-tab active" onclick="switchMyAppTab('all', this)">All</button>
+        <button class="page-tab" onclick="switchMyAppTab('pending', this)">Pending</button>
+        <button class="page-tab" onclick="switchMyAppTab('accepted', this)">Accepted</button>
+        <button class="page-tab" onclick="switchMyAppTab('rejected', this)">Rejected</button>
+      </div>
+      <div id="my-apps-list"></div>
+    </div>`);
+  loadMyApps('all');
+}
+
+async function switchMyAppTab(status, btn) {
+  document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  loadMyApps(status);
+}
+
+async function loadMyApps(status) {
+  const uid = AppState.currentUser.id;
+  let q = db.from('applications')
+    .select('*, events(title, event_date, location, category, duration, ngo_name)')
+    .eq('volunteer_id', uid);
+  if (status !== 'all') q = q.eq('status', status);
+  q = q.order('created_at', { ascending: false });
+  const { data: apps } = await q;
+  const el = document.getElementById('my-apps-list');
+  if (!el) return;
+  if (!apps || !apps.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No applications</div><button class="btn btn-cyan" onclick="navigateTo('vol-discover')">Browse Events</button></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="vol-list">${apps.map(app => {
+    const ev = app.events || {};
+    const cat = getCatColor(ev.category);
+    return `<div class="vol-row fade-in">
+      <div>
+        <span class="event-cat" style="background:${cat.bg};color:${cat.color};font-size:10px;padding:3px 8px;border-radius:100px;">${sanitize(ev.category||'Event')}</span>
+        <div class="vol-name" style="margin-top:6px;">${sanitize(ev.title || 'Event')}</div>
+        <div class="vol-email">${sanitize(ev.ngo_name||'')} · ${formatDate(ev.event_date)} · ${sanitize(ev.location||'')}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">"${sanitize(app.message||'')}"</div>
+      </div>
+      <span class="status-badge status-${app.status}">${sanitize(app.status)}</span>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// VOLUNTEER QUESTIONS 
+async function renderVolQuestions() {
+  setMainHTML(`
+    <div class="page-header">
+      <div>
+        <div class="page-title">My Questions</div>
+        <div class="page-subtitle">Questions you've asked NGOs</div>
+      </div>
+    </div>
+    <div class="page-content"><div id="vol-q-list"></div></div>`);
+  const uid = AppState.currentUser.id;
+  const { data: qs } = await db.from('questions')
+    .select('*, events(title, ngo_name)')
+    .eq('volunteer_id', uid)
+    .order('created_at', { ascending: false });
+  const el = document.getElementById('vol-q-list');
+  if (!qs || !qs.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">❓</div><div class="empty-title">No questions yet</div><div class="empty-desc">Ask questions from the Discover Events page</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="q-list">${qs.map(q => `
+    <div class="q-item fade-in">
+      <div class="q-meta">
+        ${q.events?.title ? `<span class="q-event">${sanitize(q.events.title)}</span>` : ''}
+        <span class="q-time">${timeAgo(q.created_at)}</span>
+      </div>
+      <div class="q-text">${sanitize(q.question)}</div>
+      ${q.answer
+        ? `<div class="q-answer"><strong>NGO Answer</strong>${sanitize(q.answer)}</div>`
+        : `<div style="font-size:12px;color:var(--text-muted);">⏳ Awaiting response...</div>`}
+    </div>
+  `).join('')}</div>`;
+}
+
+// VOLUNTEER PROFILE 
+function renderVolProfile() {
+  const p = AppState.profile;
+  const skills = Array.isArray(p.skills) ? p.skills.join(', ') : (p.skills || '');
+  setMainHTML(`
+    <div class="page-header"><div><div class="page-title">My Profile</div></div></div>
+    <div class="page-content">
+      <div class="profile-header-card">
+        <div class="profile-avatar-lg profile-avatar-vol">${sanitize(p.name.charAt(0))}</div>
+        <div>
+          <div class="profile-display-name">${sanitize(p.name)}</div>
+          <div class="profile-email">${sanitize(p.email)}</div>
+          ${p.location ? `<div style="font-size:13px;color:var(--text-muted);margin-top:4px;">📍 ${sanitize(p.location)}${p.age ? ` · ${sanitize(p.age)} years old` : ''}</div>` : ''}
+          ${skills ? `<div class="vol-skills" style="margin-top:8px;">${skills.split(',').map(s=>`<span class="skill-tag">${sanitize(s.trim())}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px;">Edit Profile</div>
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input cyan" id="p-name" value="${sanitize(p.name)}"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Age</label><input class="form-input cyan" id="p-age" type="number" value="${sanitize(p.age||'')}"></div>
+          <div class="form-group"><label class="form-label">Location</label><input class="form-input cyan" id="p-location" value="${sanitize(p.location||'')}"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Skills (comma separated)</label><input class="form-input cyan" id="p-skills" value="${sanitize(skills)}"></div>
+        <button class="btn btn-cyan" onclick="saveVolProfile()">Save Changes</button>
+        <div id="vp-msg"></div>
+      </div>
+    </div>`);
+}
+
+async function saveVolProfile() {
+  const name = document.getElementById('p-name').value.trim();
+  const age = document.getElementById('p-age').value;
+  const location = document.getElementById('p-location').value.trim();
+  const skills = document.getElementById('p-skills').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const { error } = await db.from('volunteer_profiles').update({ name, age, location, skills }).eq('id', AppState.currentUser.id);
+  if (error) { document.getElementById('vp-msg').innerHTML = `<div class="form-error">${sanitize(error.message)}</div>`; return; }
+  AppState.profile = { ...AppState.profile, name, age, location, skills };
+  document.getElementById('sidebar-name').textContent = name;
+  toast('Profile updated!', 'success');
+}
+
+// SESSION RESTORE ON PAGE LOAD 
+window.addEventListener('DOMContentLoaded', async () => {
+  const { data: { session } } = await db.auth.getSession();
+  if (session?.user) {
+    await loadUserProfile(session.user);
+  }
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') {
+      AppState.currentUser = null; AppState.profile = null; AppState.role = null;
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('landing').classList.remove('hidden');
+    }
+  });
+});
+</script>
+</body>
+</html>
